@@ -1,34 +1,75 @@
 import { useState, useEffect } from 'react';
-import { Text, FlatList, Pressable, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  FlatList,
+  Pressable,
+  ActivityIndicator,
+  Button,
+  StyleSheet,
+} from 'react-native';
 
 // Konu kartındaki varyant a adresi: Sözler 1–30
 const API_ADRESI = 'https://dummyjson.com/quotes?limit=30&skip=0';
 
 export default function ListeEkrani({ navigation }) {
-  // Sözleri tutan state. Başta boş bir dizi.
-  const [sozler, setSozler] = useState([]);
+  const [sozler, setSozler] = useState([]);         // API'den gelen sözler
+  const [yukleniyor, setYukleniyor] = useState(true); // veri geliyor mu?
+  const [hata, setHata] = useState(null);           // hata mesajı (yoksa null)
 
-  // Ekran ilk açıldığında bir kere çalışır ([] sayesinde)
+  // Ekran ilk açıldığında bir kere çalışır
   useEffect(() => {
     sozleriGetir();
   }, []);
 
-  // API'den veriyi çeker ve state'e yazar
+  // API'den veriyi çeker. "Tekrar dene" düğmesi de bu fonksiyonu çağırır.
   async function sozleriGetir() {
-    const cevap = await fetch(API_ADRESI); // isteği at, cevabı bekle
-    const veri = await cevap.json();       // cevabı JSON'dan nesneye çevir
-    setSozler(veri.quotes);                // sözler "quotes" dizisinde
+    setYukleniyor(true); // göstergeyi aç
+    setHata(null);       // önceki hatayı temizle
+    try {
+      const cevap = await fetch(API_ADRESI);
+      // Sunucu cevap verdi ama hata döndürdüyse (ör. 404) bunu da hata say
+      if (!cevap.ok) {
+        throw new Error('Sunucu hatası: ' + cevap.status);
+      }
+      const veri = await cevap.json();
+      setSozler(veri.quotes);
+    } catch (e) {
+      // İnternet yoksa ya da sunucu hata verdiyse buraya düşer
+      setHata('Sözler yüklenemedi. İnternet bağlantını kontrol et.');
+    } finally {
+      // Başarılı da olsa hatalı da olsa en sonda göstergeyi kapat
+      setYukleniyor(false);
+    }
   }
 
-  // Listedeki her satırın nasıl görüneceği
+  // 1. durum: veri geliyor
+  if (yukleniyor) {
+    return (
+      <View style={styles.ortala}>
+        <ActivityIndicator size="large" />
+        <Text style={styles.bilgi}>Yükleniyor…</Text>
+      </View>
+    );
+  }
+
+  // 2. durum: hata oluştu
+  if (hata) {
+    return (
+      <View style={styles.ortala}>
+        <Text style={styles.hataYazisi}>{hata}</Text>
+        <Button title="Tekrar dene" onPress={sozleriGetir} />
+      </View>
+    );
+  }
+
+  // Listedeki her satırın görünümü
   function satiriCiz({ item }) {
     return (
       <Pressable
         style={styles.satir}
-        // Satıra dokununca Detay açılır, söz parametre olarak gider
         onPress={() => navigation.navigate('Detay', { soz: item })}
       >
-        {/* numberOfLines={2}: söz en fazla 2 satır, fazlası "…" ile kısalır */}
         <Text style={styles.soz} numberOfLines={2}>
           {item.quote}
         </Text>
@@ -37,24 +78,23 @@ export default function ListeEkrani({ navigation }) {
     );
   }
 
+  // 3. durum: veri geldi, listeyi göster
   return (
     <FlatList
-      data={sozler}                                   // gösterilecek dizi
-      keyExtractor={(item) => item.id.toString()}     // her satırın benzersiz anahtarı
-      renderItem={satiriCiz}                          // her satırı çizen fonksiyon
+      data={sozler}
+      keyExtractor={(item) => item.id.toString()}
+      renderItem={satiriCiz}
       contentContainerStyle={styles.liste}
     />
   );
 }
 
 const styles = StyleSheet.create({
+  ortala: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
+  bilgi: { marginTop: 10, color: 'gray' },
+  hataYazisi: { color: 'red', fontSize: 16, textAlign: 'center', marginBottom: 12 },
   liste: { padding: 12 },
-  satir: {
-    backgroundColor: 'white',
-    padding: 14,
-    borderRadius: 10,
-    marginBottom: 10,
-  },
+  satir: { backgroundColor: 'white', padding: 14, borderRadius: 10, marginBottom: 10 },
   soz: { fontSize: 16, marginBottom: 6 },
   yazar: { fontSize: 14, color: 'gray', textAlign: 'right' },
 });
