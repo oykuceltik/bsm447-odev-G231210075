@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import {
   View,
   Text,
+  TextInput,
   FlatList,
   Pressable,
   ActivityIndicator,
@@ -13,37 +14,41 @@ import {
 const API_ADRESI = 'https://dummyjson.com/quotes?limit=30&skip=0';
 
 export default function ListeEkrani({ navigation }) {
-  const [sozler, setSozler] = useState([]);         // API'den gelen sözler
+  const [sozler, setSozler] = useState([]);           // API'den gelen asıl veri
   const [yukleniyor, setYukleniyor] = useState(true); // veri geliyor mu?
-  const [hata, setHata] = useState(null);           // hata mesajı (yoksa null)
+  const [hata, setHata] = useState(null);             // hata mesajı (yoksa null)
+  const [arama, setArama] = useState('');             // arama kutusundaki metin
 
-  // Ekran ilk açıldığında bir kere çalışır
   useEffect(() => {
     sozleriGetir();
   }, []);
 
-  // API'den veriyi çeker. "Tekrar dene" düğmesi de bu fonksiyonu çağırır.
   async function sozleriGetir() {
-    setYukleniyor(true); // göstergeyi aç
-    setHata(null);       // önceki hatayı temizle
+    setYukleniyor(true);
+    setHata(null);
     try {
       const cevap = await fetch(API_ADRESI);
-      // Sunucu cevap verdi ama hata döndürdüyse (ör. 404) bunu da hata say
       if (!cevap.ok) {
         throw new Error('Sunucu hatası: ' + cevap.status);
       }
       const veri = await cevap.json();
       setSozler(veri.quotes);
     } catch (e) {
-      // İnternet yoksa ya da sunucu hata verdiyse buraya düşer
       setHata('Sözler yüklenemedi. İnternet bağlantını kontrol et.');
     } finally {
-      // Başarılı da olsa hatalı da olsa en sonda göstergeyi kapat
       setYukleniyor(false);
     }
   }
 
-  // 1. durum: veri geliyor
+  // Arama: büyük/küçük harfe duyarsız, söz metninde ve yazarda arar.
+  // Asıl veri (sozler) değişmez; filter yeni bir dizi döndürür.
+  const aranan = arama.toLowerCase();
+  const gorunenSozler = sozler.filter(
+    (soz) =>
+      soz.quote.toLowerCase().includes(aranan) ||
+      soz.author.toLowerCase().includes(aranan)
+  );
+
   if (yukleniyor) {
     return (
       <View style={styles.ortala}>
@@ -53,7 +58,6 @@ export default function ListeEkrani({ navigation }) {
     );
   }
 
-  // 2. durum: hata oluştu
   if (hata) {
     return (
       <View style={styles.ortala}>
@@ -63,7 +67,6 @@ export default function ListeEkrani({ navigation }) {
     );
   }
 
-  // Listedeki her satırın görünümü
   function satiriCiz({ item }) {
     return (
       <Pressable
@@ -78,18 +81,39 @@ export default function ListeEkrani({ navigation }) {
     );
   }
 
-  // 3. durum: veri geldi, listeyi göster
   return (
-    <FlatList
-      data={sozler}
-      keyExtractor={(item) => item.id.toString()}
-      renderItem={satiriCiz}
-      contentContainerStyle={styles.liste}
-    />
+    <View style={styles.ekran}>
+      {/* Arama kutusu: her harf yazıldığında arama state'i güncellenir */}
+      <TextInput
+        style={styles.aramaKutusu}
+        placeholder="Söz ya da yazar ara…"
+        value={arama}
+        onChangeText={setArama}
+        autoCorrect={false}
+      />
+      <FlatList
+        data={gorunenSozler}                          // süzülmüş liste
+        keyExtractor={(item) => item.id.toString()}
+        renderItem={satiriCiz}
+        contentContainerStyle={styles.liste}
+        keyboardShouldPersistTaps="handled"           // klavye açıkken de satıra dokunulabilsin
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  ekran: { flex: 1 },
+  aramaKutusu: {
+    backgroundColor: 'white',
+    margin: 12,
+    marginBottom: 0,
+    padding: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    fontSize: 16,
+  },
   ortala: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
   bilgi: { marginTop: 10, color: 'gray' },
   hataYazisi: { color: 'red', fontSize: 16, textAlign: 'center', marginBottom: 12 },
