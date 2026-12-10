@@ -71,7 +71,13 @@ export default function ListeEkrani({ navigation }) {
     return (
       <Pressable
         style={styles.satir}
-        onPress={() => navigation.navigate('Detay', { soz: item })}
+        onPress={() =>
+  navigation.navigate('Detay', {
+    soz: item,
+    // Bu yazarın listedeki tüm sözleri (asıl veriden, aramadan bağımsız)
+    yazarinSozleri: sozler.filter((s) => s.author === item.author),
+  })
+}
       >
         <Text style={styles.soz} numberOfLines={2}>
           {item.quote}
