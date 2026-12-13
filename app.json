@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "bsm447-odev-G231210075",
+    "name": "Söz Defteri",
     "slug": "bsm447-odev-G231210075",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,13 +10,12 @@
       "supportsTablet": true
     },
     "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
-    },
+  "package": "com.oykuceltik.sozdefteri",
+  "adaptiveIcon": {
+    "foregroundImage": "./assets/adaptive-icon.png",
+    "backgroundColor": "#2f5d8a"
+  }
+},
     "web": {
       "favicon": "./assets/favicon.png"
     }
