@@ -10,14 +10,18 @@
       "supportsTablet": true
     },
     "android": {
-  "package": "com.oykuceltik.sozdefteri",
-  "adaptiveIcon": {
-    "foregroundImage": "./assets/adaptive-icon.png",
-    "backgroundColor": "#2f5d8a"
-  }
-},
+      "package": "com.oykuceltik.sozdefteri",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#2f5d8a"
+      }
+    },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-status-bar",
+      "expo-font"
+    ]
   }
 }
