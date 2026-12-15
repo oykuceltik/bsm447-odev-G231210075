@@ -10,8 +10,7 @@
 
 | Liste | Detay | Kaydedilenler |
 |---|---|---|
-| ![Liste](ekran-goruntuleri/liste.jpg) | ![Detay](ekran-goruntuleri/detay.jpg) | ![Kaydedilenler](ekran-goruntuleri/kaydedilenler.jpg) |
-
+| ![Liste](ekran-goruntuleri/ListeEkrani.jpeg) | ![Detay](ekran-goruntuleri/DetayEkrani.jpeg) | ![Kaydedilenler](ekran-goruntuleri/KaydedilenlerEkrani.jpeg) |
 ## APK
 
 [APK'yı indir (GitHub Releases · v1.0)](https://github.com/oykuceltik/bsm447-odev-G231210075/releases/tag/v1.0)
